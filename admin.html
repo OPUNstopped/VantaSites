@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MeliaSites CRM</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" id="metaTheme" content="#F5F0E8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23B4441F'/%3E%3Ctext x='8' y='46' font-family='Georgia,serif' font-size='38' fill='%23FBF6EE'%3E%5B%3C/text%3E%3Ctext x='40' y='46' font-family='Georgia,serif' font-size='38' fill='%23FBF6EE'%3E%5D%3C/text%3E%3Ccircle cx='32' cy='40' r='6' fill='%23FBF6EE'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+(function(){var r=document.documentElement,t=null;
+try{t=localStorage.getItem("ms-theme")}catch(e){}
+if(t!=="dark"&&t!=="light"){t="light"}
+r.setAttribute("data-theme",t);
+var m=document.getElementById("metaTheme");if(m){m.setAttribute("content",t==="dark"?"#15100C":"#F5F0E8")}
+/* only show this page when it isn't framed inside another site (stops clickjacking) */
+try{if(window.top===window.self){r.classList.add("unframed")}}catch(e){}
+})();
+</script>
+<!-- Firebase's official code, pinned to one version and checked with integrity hashes -->
+<script type="importmap">
+{
+  "imports": {
+    "firebase/app": "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js",
+    "firebase/auth": "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js",
+    "firebase/firestore": "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js"
+  },
+  "integrity": {
+    "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js": "sha384-RJIsoe0CFvPanuqLw3NPVreeQfBNBS6DotHoCTfrxasRhbZXK3oIK/kWJLO/hCaU",
+    "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js": "sha384-AgtBGZZ/u/7uqnj2oxrSf5J+QuQXF4sEG1w/6PUzbyR3RIG7mkXR2z8Tpdeqay0t",
+    "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js": "sha384-sHPqHH0juNEgAdc08GltxAO7hXh1m6l79EG3kVc04m9yh0n7gPu0bciliVhHtIlL"
+  }
+}
+</script>
+<style>
+/* =========================================================
+   MeliaSites CRM · admin.html · single file
+   ========================================================= */
+html:not(.unframed) body{display:none!important}
+:root{
+  --bg:#F5F0E8; --bg-2:#EEE6DA; --surface:#FFFFFF; --surface-2:#FAF6F0; --side:#FFFDF9;
+  --ink:#1F1712; --ink-2:#6B5A4E; --ink-3:#7B6A5D;
+  --line:#ECE3D8; --line-2:#DCCFC0;
+  --accent:#B4441F; --accent-soft:rgba(180,68,31,.09); --ember:#8A2F12; --gold:#C9973F; --sage:#2F7D4F; --green-soft:rgba(47,125,79,.12); --err:#B3261E;
+  --btn:#B4441F; --btn-hover:#C44F26; --on-btn:#FFF6EE;
+  --s-new:#B4441F; --s-replied:#8F6416; --s-quoted:#4F6489; --s-won:#2F7D4F; --s-closed:#76665A; --on-s:#FFFFFF;
+  --shadow-lg:0 50px 100px -45px rgba(74,32,12,.5);
+  --shadow:0 22px 48px -22px rgba(74,32,12,.32);
+  --shadow-sm:0 10px 24px -14px rgba(74,32,12,.26);
+  --shadow-card:0 1px 2px rgba(70,35,12,.04),0 12px 28px -16px rgba(70,35,12,.2);
+  --shadow-xs:0 1px 2px rgba(70,35,12,.05);
+  --disp:"Fraunces",Georgia,"Times New Roman",serif;
+  --body:"Instrument Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --bg:#15100C; --bg-2:#1A140F; --surface:#211913; --surface-2:#291F18; --side:#1A140F;
+  --ink:#F4EBDF; --ink-2:#C9B3A1; --ink-3:#B5A190;
+  --line:#33281F; --line-2:#46372A;
+  --accent:#EE7A4E; --accent-soft:rgba(238,122,78,.13); --ember:#F3A27D; --gold:#D9AE5E; --sage:#7FC796; --green-soft:rgba(127,199,150,.14); --err:#FF8A80;
+  --s-new:#EE7A4E; --s-replied:#D9AE5E; --s-quoted:#93A9D6; --s-won:#7FC796; --s-closed:#A08C7C; --on-s:#15100C;
+  --shadow-lg:0 50px 100px -45px rgba(0,0,0,.8);
+  --shadow:0 22px 48px -22px rgba(0,0,0,.65);
+  --shadow-sm:0 10px 24px -14px rgba(0,0,0,.6);
+  --shadow-card:0 1px 2px rgba(0,0,0,.3),0 14px 30px -16px rgba(0,0,0,.7);
+  --shadow-xs:0 1px 2px rgba(0,0,0,.25);
+  color-scheme:dark;
+}
+
+/* ---------- base ---------- */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:var(--body);font-size:1rem;line-height:1.55;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+svg{display:block;flex:none}
+a{color:var(--ember);text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea{font:inherit;font-size:16px;color:inherit}
+::selection{background:var(--accent);color:var(--on-btn)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+h1,h2,h3{font-family:var(--disp);font-weight:600;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;font-optical-sizing:auto}
+code,kbd,pre{font-family:var(--mono);font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.eyebrow{font-family:var(--mono);font-size:.74rem;font-weight:500;letter-spacing:.14em;text-transform:lowercase;color:var(--accent);display:inline-flex;gap:.6em}
+.eyebrow::before{content:"["}.eyebrow::after{content:"]"}
+.eyebrow::before,.eyebrow::after{color:var(--ink-3);font-weight:400}
+.muted{color:var(--ink-3);font-weight:400}
+
+/* ---------- logo ---------- */
+.logo{display:inline-flex;align-items:center;gap:.1em;min-height:44px;font-family:var(--disp);font-weight:600;font-size:1.3rem;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
+.logo .brk{color:var(--accent);font-weight:500;transform:translateY(-1px)}
+.logo .dot{width:.4em;height:.4em;border-radius:50%;background:var(--accent);display:inline-block;margin-left:.12em;animation:blink 1.15s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:48px;padding:12px 22px;border-radius:999px;font-weight:600;font-size:.97rem;line-height:1.15;white-space:nowrap;touch-action:manipulation;transition:background-color .25s,border-color .25s,color .25s,box-shadow .3s,transform .3s var(--ease)}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--btn);color:var(--on-btn);box-shadow:var(--shadow-sm)}
+.btn-ghost{border:1.5px solid var(--line-2);color:var(--ink)}
+.btn-danger{background:#B3261E;color:#fff}
+.btn-sm{min-height:40px;padding:8px 16px;font-size:.88rem}
+@media (hover:hover){
+  .btn-primary:hover{background:var(--btn-hover);box-shadow:var(--shadow)}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+  .btn-danger:hover{background:#951E17}
+}
+.btn[aria-disabled="true"]{opacity:.65;pointer-events:none}
+.icon-btn{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--line-2);display:inline-flex;align-items:center;justify-content:center;color:var(--ink);flex:none;background:var(--bg);transition:border-color .25s,transform .4s var(--ease)}
+@media (hover:hover){.icon-btn:hover{border-color:var(--accent);transform:rotate(-12deg)}}
+.theme-btn .moon{display:none}
+html[data-theme="dark"] .theme-btn .sun{display:none}
+html[data-theme="dark"] .theme-btn .moon{display:block}
+.corner{position:fixed;z-index:10;top:calc(14px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right))}
+.link-btn{min-height:40px;color:var(--ember);font-weight:550;text-decoration:underline;text-underline-offset:3px}
+.chip-btn{min-height:32px;padding:4px 12px;border-radius:999px;border:1px solid var(--line-2);font-family:var(--mono);font-size:.7rem;letter-spacing:.06em;color:var(--ink-2);transition:border-color .2s,color .2s}
+@media (hover:hover){.chip-btn:hover{border-color:var(--accent);color:var(--accent)}}
+
+/* ---------- fields ---------- */
+.field{display:grid;gap:7px;margin-top:16px}
+.field-label{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;color:var(--ink-2);text-transform:lowercase}
+.input{width:100%;min-height:50px;padding:12px 16px;border-radius:14px;border:1.5px solid var(--line-2);background:var(--bg);color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
+.pw{position:relative;display:block}
+.pw .input{padding-right:84px}
+.pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:40px;padding:0 12px;border-radius:10px;font-family:var(--mono);font-size:.74rem;letter-spacing:.06em;color:var(--ink-2)}
+@media (hover:hover){.pw-toggle:hover{color:var(--accent)}}
+.form-msg{min-height:1.5em;margin-top:14px;font-size:.92rem;color:var(--ink-2)}
+.form-msg[data-tone="err"]{color:var(--err)}
+.form-msg[data-tone="ok"]{color:var(--sage)}
+
+/* ---------- loading + centered views ---------- */
+.boot{min-height:100vh;min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:24px}
+.boot-msg,.noscript{font-family:var(--mono);font-size:.78rem;letter-spacing:.06em;line-height:1.6;color:var(--ink-2);max-width:46ch}
+.center{min-height:100vh;min-height:100dvh;display:flex;justify-content:center;align-items:center;padding:calc(72px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))}
+.center.setup-view{align-items:flex-start}
+.panel{min-width:0;width:min(100%,440px);background:var(--surface);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:clamp(24px,5vw,38px)}
+.panel>.brand{width:max-content;margin:-8px 0 18px -6px}
+.panel h1{font-size:clamp(1.9rem,6vw,2.5rem);margin:10px 0 8px}
+.sub{color:var(--ink-2)}
+.sub b{color:var(--ink);font-weight:600}
+.login .btn-primary{width:100%;margin-top:4px}
+.login-foot{display:flex;justify-content:space-between;align-items:center;gap:6px 14px;flex-wrap:wrap;margin-top:14px;font-size:.92rem}
+.login-foot a{color:var(--ink-2);min-height:40px;display:inline-flex;align-items:center}
+@media (hover:hover){.login-foot a:hover{color:var(--accent)}}
+
+/* ---------- setup ---------- */
+.setup{width:min(100%,780px)}
+.warn{margin-top:16px;padding:12px 16px;border-radius:14px;background:color-mix(in srgb,var(--err) 10%,transparent);border:1px solid color-mix(in srgb,var(--err) 35%,transparent);color:var(--ink);font-size:.94rem}
+.steps{list-style:none;counter-reset:s;margin-top:26px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.steps>li{min-width:0;counter-increment:s;position:relative;padding:18px 20px 18px 64px;border:1px solid var(--line);border-radius:18px;background:var(--bg)}
+.steps>li::before{content:counter(s);position:absolute;left:18px;top:16px;width:32px;height:32px;border-radius:50%;background:var(--btn);color:var(--on-btn);display:grid;place-items:center;font-family:var(--mono);font-size:.85rem;font-weight:500}
+.steps h2{font-family:var(--body);font-size:1.05rem;font-weight:650;letter-spacing:0;line-height:1.35;padding-top:4px}
+.steps p{margin-top:6px;color:var(--ink-2);font-size:.95rem}
+.steps b{color:var(--ink);font-weight:600}
+.steps a{text-decoration:underline;text-underline-offset:3px}
+.steps code,.note code,.warn code{font-size:.85em;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.rules-box{margin-top:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+.rules-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 6px 6px 14px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;color:var(--ink-2)}
+.rules-bar .btn{font-family:var(--body);letter-spacing:0}
+.rules-box pre{margin:0;padding:14px;max-height:300px;overflow:auto;font-size:.74rem;line-height:1.55;white-space:pre;color:var(--ink)}
+.note{margin-top:18px;font-size:.92rem;color:var(--ink-2)}
+.setup-foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+@media (max-width:480px){.steps>li{padding:16px 16px 16px 52px}.steps>li::before{left:12px;top:15px;width:28px;height:28px}}
+
+/* =========================================================
+   THE CRM · styled like the back office in the site's laptop film:
+   a quiet sidebar, a greeting, stat cards, white cards on warm paper
+   ========================================================= */
+.app{height:100vh;height:100dvh;display:grid;grid-template-columns:228px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"side top" "side bars" "side shell";overflow:hidden;overflow:clip;font-size:.875rem;line-height:1.5}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-card)}
+.avatar{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;font-family:var(--body);font-weight:700;font-size:.78rem;line-height:1;background:color-mix(in srgb,var(--sc,var(--gold)) 15%,var(--surface));color:var(--sc,var(--gold))}
+
+/* ---------- sidebar ---------- */
+.side{grid-area:side;min-height:0;display:flex;flex-direction:column;gap:4px;padding:calc(16px + env(safe-area-inset-top)) 14px 14px calc(14px + env(safe-area-inset-left));background:var(--side);border-right:1px solid var(--line);overflow-y:auto;scrollbar-width:thin}
+.brand{display:flex;align-items:center;gap:11px;min-height:44px;color:var(--ink);border-radius:12px;padding:2px 6px}
+.side>.brand{margin-bottom:14px}
+.brand-tile{width:36px;height:36px;border-radius:10px;background:var(--accent);color:var(--on-btn);display:grid;place-items:center;flex:none;box-shadow:0 8px 16px -8px color-mix(in srgb,var(--accent) 80%,transparent)}
+.brand-text{display:grid;line-height:1.2;min-width:0}
+.brand-text b{font-family:var(--disp);font-weight:600;font-size:1.06rem;letter-spacing:-.015em}
+.brand-text small{font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;color:var(--ink-3)}
+@media (hover:hover){.brand:hover .brand-text b{color:var(--accent)}}
+.side-h{font-family:var(--mono);font-size:.64rem;letter-spacing:.12em;color:var(--ink-3);padding:0 10px 6px;text-transform:lowercase}
+.filters{display:flex;flex-direction:column;gap:2px}
+.filters button{display:flex;align-items:center;gap:11px;min-height:38px;padding:7px 10px;border-radius:10px;color:var(--ink);font-weight:500;text-align:left;white-space:nowrap;transition:background-color .2s,color .2s}
+.filters button svg{color:var(--sc,var(--ink-2))}
+.filters button[data-f="all"] svg{color:var(--ink-2)}
+@media (hover:hover){.filters button:hover{background:var(--surface-2)}}
+.filters button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);font-weight:650}
+.filters b{margin-left:auto;padding-left:8px;font-family:var(--mono);font-size:.7rem;font-weight:500;color:var(--ink-3)}
+.filters button[aria-pressed="true"] b{color:var(--accent)}
+.filters b.pill{min-width:22px;height:20px;padding:0 7px;margin-left:auto;border-radius:999px;display:inline-grid;place-items:center;background:var(--accent);color:var(--on-btn);font-family:var(--body);font-size:.7rem;font-weight:700}
+.side-foot{margin-top:auto;display:grid;gap:8px;padding-top:14px}
+.account{display:flex;align-items:center;gap:10px;min-width:0;padding:10px;border-radius:12px;background:var(--bg)}
+.account-text{display:grid;min-width:0;line-height:1.3}
+.account-text small{font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;color:var(--ink-3)}
+.account .avatar{background:var(--gold);color:#FFF8F0}
+.who{font-size:.8rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side-foot .btn{width:100%}
+
+/* ---------- header ---------- */
+.top{grid-area:top;display:flex;align-items:center;gap:10px 14px;min-width:0;padding:calc(20px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right)) 16px 26px}
+.brand-top{display:none}
+.hello{flex:1;min-width:0}
+.hello-row{display:flex;align-items:center;gap:12px;min-width:0}
+.hello h1{min-width:0;font-size:1.75rem;line-height:1.12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.demo-chip{flex:none;font-family:var(--mono);font-size:.64rem;font-weight:500;letter-spacing:.06em;padding:3px 10px;border-radius:999px;color:var(--accent);background:color-mix(in srgb,var(--gold) 16%,var(--surface));border:1px solid color-mix(in srgb,var(--gold) 40%,transparent)}
+@media (min-width:1100px){#demoBar{display:none!important}}
+.hello p{margin-top:2px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search{position:relative;flex:0 1 300px;min-width:180px;display:flex;align-items:center}
+.search svg{position:absolute;left:13px;color:var(--ink-3);pointer-events:none}
+.search input{width:100%;min-height:38px;padding:7px 38px 7px 36px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:.875rem;box-shadow:var(--shadow-xs);transition:border-color .2s,box-shadow .2s}
+.search input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
+.search input::placeholder{color:var(--ink-3)}
+.search kbd{position:absolute;right:10px;font-size:.66rem;line-height:1.55;color:var(--ink-3);background:var(--surface-2);border:1px solid var(--line-2);border-radius:6px;padding:0 6px;pointer-events:none}
+.search input:not(:placeholder-shown)~kbd{display:none}
+.top-actions{display:flex;align-items:center;gap:8px}
+.app .icon-btn{width:38px;height:38px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow-xs)}
+.app .btn-sm{min-height:36px;padding:7px 15px;font-size:.84rem}
+.app .btn-ghost{border:1px solid var(--line-2);background:var(--surface)}
+
+/* ---------- notices (preview + privacy reminder) ---------- */
+.notices{grid-area:bars;display:grid;gap:8px;padding:0 calc(24px + env(safe-area-inset-right)) 0 26px}
+.notices:has(.bar:not([hidden])){padding-bottom:14px}
+.bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;min-height:40px;padding:6px 8px 6px 12px;border-radius:12px;border:1px solid var(--line);font-size:.84rem;color:var(--ink-2)}
+.bar-demo{background:color-mix(in srgb,var(--gold) 12%,var(--surface))}
+.bar-retain{background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+.bar b{font-family:var(--mono);font-size:.64rem;font-weight:500;letter-spacing:.1em;text-transform:lowercase;color:var(--accent);background:var(--accent-soft);padding:3px 9px;border-radius:999px}
+.bar .btn{margin-left:auto}
+.app .bar .btn-sm{min-height:30px;padding:4px 12px;font-size:.78rem}
+
+/* ---------- work area: stat cards, then the list + the open request ---------- */
+.shell{grid-area:shell;position:relative;min-height:0;display:grid;grid-template-columns:minmax(300px,370px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:16px;padding:0 calc(24px + env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) 26px}
+.kpis{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.kpi{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;align-items:center;gap:2px 8px;min-height:94px;padding:14px 16px 13px 18px;overflow:hidden}
+.kpi-l{color:var(--ink-2);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-chip{font-family:var(--mono);font-size:.64rem;font-weight:500;white-space:nowrap;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}
+.kpi-chip.up{background:var(--green-soft);border-color:transparent;color:var(--sage)}
+.kpi-chip.hot{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.kpi-v{grid-column:1/-1;margin-top:8px;font-family:var(--disp);font-size:2rem;font-weight:600;line-height:1;letter-spacing:-.02em;font-variant-numeric:lining-nums}
+.spark{position:absolute;right:16px;bottom:13px;width:96px;height:30px;overflow:visible;color:var(--accent)}
+
+/* list */
+.list-pane{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.list-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:16px 18px 8px}
+.list-head h2{font-family:var(--body);font-size:1rem;font-weight:650;letter-spacing:-.005em}
+.list-head span{font-family:var(--mono);font-size:.66rem;color:var(--ink-3);white-space:nowrap}
+.list{position:relative;list-style:none;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 8px 10px;scrollbar-width:thin}
+.item{--sc:var(--s-closed);position:relative;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;padding:11px 12px;border-radius:12px;border:1px solid transparent;text-align:left;transition:background-color .2s,border-color .2s}
+.list li+li .item::before{content:"";position:absolute;left:12px;right:12px;top:-1px;height:1px;background:var(--line)}
+.item[aria-current="true"]::before,.list li:has(>.item[aria-current="true"])+li .item::before{display:none}
+@media (hover:hover){.item:hover{background:var(--surface-2)}}
+.item[aria-current="true"]{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 50%,transparent)}
+.item .avatar{width:34px;height:34px;margin-top:1px}
+.item.is-new .avatar,.req-head.s-new .avatar{background:var(--accent);color:var(--on-btn)}
+.item-body{display:grid;min-width:0}
+.item-top{display:flex;align-items:center;gap:7px;min-width:0}
+.item-name{min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item.is-new .item-name{font-weight:700}
+.new-chip{flex:none;font-style:normal;font-family:var(--mono);font-size:.56rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;line-height:1;padding:3px 6px;border-radius:999px;background:var(--accent);color:var(--on-btn)}
+.item-time{flex:none;margin-left:auto;padding-left:6px;font-family:var(--mono);font-size:.64rem;color:var(--ink-3)}
+.item.is-new .item-time{color:var(--accent)}
+.item-sub{margin-top:1px;font-size:.8rem;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-snip{margin-top:1px;font-size:.78rem;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kind{font-style:normal;font-family:var(--mono);font-size:.6rem;letter-spacing:.06em;color:var(--accent);margin-right:6px}
+.s-new{--sc:var(--s-new)}.s-replied{--sc:var(--s-replied)}.s-quoted{--sc:var(--s-quoted)}.s-won{--sc:var(--s-won)}.s-closed{--sc:var(--s-closed)}
+.empty{padding:34px 22px;text-align:center;color:var(--ink-2)}
+.empty h3{font-family:var(--body);font-size:1rem;font-weight:650;letter-spacing:0;color:var(--ink);margin-bottom:4px}
+.empty p{max-width:34ch;margin-inline:auto;font-size:.84rem}
+.brk-h{font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;color:var(--accent);margin-bottom:6px}
+
+/* the open request */
+.detail-pane{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;container-type:inline-size}
+.detail-empty{min-height:100%;display:grid;place-content:center}
+.req{padding:22px 26px 20px}
+.back-btn{display:none;align-items:center;gap:6px;min-height:40px;margin:-6px 0 8px -8px;padding:0 10px 0 6px;border-radius:10px;font-weight:600;color:var(--ink-2)}
+.req-head{display:flex;align-items:center;gap:14px;min-width:0}
+.req-head .avatar{width:48px;height:48px;font-size:1.02rem}
+.req-id{min-width:0}
+.req-kicker{font-family:var(--mono);font-size:.64rem;letter-spacing:.08em;color:var(--accent)}
+.req h2{margin-top:2px;font-size:1.6rem;line-height:1.12;overflow-wrap:anywhere}
+.req h2:focus{outline:none}
+.req-biz{margin-top:1px;color:var(--ink-2)}
+.req-contact{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;margin-top:16px;padding:10px 10px 10px 14px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line)}
+.req-email{display:flex;align-items:center;gap:8px;min-width:0}
+.req-email a{font-weight:600;overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--ember) 35%,transparent);text-underline-offset:3px}
+.chip-btn{min-height:26px;padding:2px 10px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);font-family:var(--mono);font-size:.64rem;letter-spacing:.06em;color:var(--ink-2);transition:border-color .2s,color .2s}
+@media (hover:hover){.chip-btn:hover{border-color:var(--accent);color:var(--accent)}}
+.req-actions{display:flex;flex-wrap:wrap;gap:8px}
+.sec{margin-top:18px}
+.sec-h{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-family:var(--mono);font-size:.62rem;font-weight:500;letter-spacing:.12em;color:var(--ink-3);text-transform:lowercase}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{position:relative;display:inline-flex}
+.seg input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.seg span{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:4px 13px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);font-weight:600;font-size:.8rem;transition:background-color .2s,border-color .2s,color .2s}
+.seg span::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sc)}
+.seg input:checked+span{background:var(--sc);border-color:var(--sc);color:var(--on-s)}
+.seg input:checked+span::before{background:currentColor}
+.seg input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+@media (hover:hover){.seg label:hover span{border-color:var(--sc)}}
+.facts{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
+.fact{min-width:0;padding:10px 13px 11px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}
+.fact dt{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;color:var(--ink-3)}
+.fact dd{margin-top:5px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:.76rem;font-weight:550;line-height:1.4;padding:2px 9px;border-radius:999px;background:var(--surface);border:1px solid var(--line-2)}
+@container (max-width:540px){.facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fact.wide{grid-column:1/-1}}
+.msg{padding:12px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+.msg.none{color:var(--ink-3);font-style:italic}
+.notes{display:block;width:100%;min-height:92px;resize:vertical;padding:10px 13px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);font-size:.875rem;line-height:1.55;transition:border-color .2s,box-shadow .2s}
+.notes:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
+.notes::placeholder{color:var(--ink-3)}
+.saved{margin-left:auto;letter-spacing:.06em;text-transform:none}
+.req-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:.76rem;color:var(--ink-3)}
+.del-btn{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:999px;color:var(--err);font-weight:600;font-size:.78rem;border:1px solid color-mix(in srgb,var(--err) 35%,transparent);transition:background-color .2s}
+@media (hover:hover){.del-btn:hover{background:color-mix(in srgb,var(--err) 9%,transparent)}}
+
+/* ---------- "one last step" (rules not published yet) ---------- */
+.rules-help{grid-area:shell;min-height:0;overflow-y:auto;padding:4px calc(24px + env(safe-area-inset-right)) 28px 26px}
+.rules-help .panel{width:min(100%,760px);margin:0 auto;box-shadow:var(--shadow-card)}
+.uid-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:16px}
+.uid-row code{font-size:.85rem;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:5px 10px;overflow-wrap:anywhere}
+
+/* ---------- toasts (like the film's "new lead" card) + confirm ---------- */
+.toasts{position:fixed;z-index:300;top:calc(86px + env(safe-area-inset-top));left:calc(50% + 114px);transform:translateX(-50%);display:grid;gap:8px;width:min(calc(100% - 24px),400px);pointer-events:none}
+.toast{pointer-events:auto;position:relative;display:flex;align-items:center;gap:12px;min-height:58px;padding:10px 10px 10px 16px;border-radius:14px;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 24px 48px -20px rgba(70,35,12,.4),0 2px 6px rgba(70,35,12,.06);font-size:.86rem;font-weight:550;overflow:hidden;animation:tin .45s var(--ease)}
+.toast::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--accent)}
+.toast i{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--accent-soft)}
+.toast i::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.toast span{flex:1}
+.toast button{flex:none;min-height:32px;padding:0 14px;border-radius:999px;font-weight:650;font-size:.8rem;background:var(--btn);color:var(--on-btn)}
+.toast.out{opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s}
+@keyframes tin{from{opacity:0;transform:translateY(-10px)}}
+dialog.confirm{width:min(calc(100% - 32px),400px);margin:auto;padding:22px 22px 18px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow-lg)}
+dialog.confirm::backdrop{background:rgba(21,16,12,.45);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+dialog.confirm h2{font-size:1.3rem}
+dialog.confirm p{margin-top:8px;font-size:.92rem;color:var(--ink-2)}
+.cf-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:20px}
+.cf-actions .btn{min-height:38px;padding:7px 16px;font-size:.86rem}
+
+/* ---------- short screens: drop the stat cards first ---------- */
+@media (min-width:1100px) and (max-height:640px){.kpis{display:none}}
+
+/* ---------- tablet: no sidebar, filters become a row of pills ---------- */
+@media (max-width:1099px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);grid-template-areas:"top" "side" "bars" "shell"}
+  .top{padding:calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 12px calc(16px + env(safe-area-inset-left))}
+  .brand-top{display:flex;margin:0 auto 0 -6px}
+  .hello{display:none}
+  .side{flex-direction:row;align-items:center;gap:8px;padding:0 calc(16px + env(safe-area-inset-right)) 12px calc(16px + env(safe-area-inset-left));background:none;border-right:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  .side::-webkit-scrollbar{display:none}
+  .side>.brand,.side-h,.account{display:none}
+  .filters{flex-direction:row;gap:6px}
+  .filters button{min-height:36px;padding:5px 12px;gap:8px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+  .filters button[aria-pressed="true"]{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+  .side-foot{margin:0 0 0 auto;padding:0;display:flex}
+  .side-foot .btn{width:auto}
+  .notices{padding:0 16px}
+  .shell{grid-template-columns:minmax(270px,330px) minmax(0,1fr);gap:12px;padding:0 calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+  .kpis{gap:12px}
+  .kpi{min-height:84px;padding:12px 14px}
+  .kpi-v{font-size:1.65rem}
+  .spark{width:72px;height:22.5px;right:12px;bottom:12px}
+  .rules-help{padding:4px 16px 24px}
+  .toasts{top:auto;bottom:calc(16px + env(safe-area-inset-bottom));left:50%}
+  .toast.out{transform:translateY(6px)}
+  @keyframes tin{from{opacity:0;transform:translateY(10px)}}
+}
+/* ---------- phone: one column, the request slides over the list ---------- */
+@media (max-width:759px){
+  .top{flex-wrap:wrap;gap:8px 8px}
+  .search{order:3;flex:1 1 100%;min-width:0}
+  .search kbd{display:none}
+  .search input{min-height:42px;font-size:16px}
+  .side-foot{display:none}
+  .shell{grid-template-columns:minmax(0,1fr);gap:10px;padding:0 calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+  .kpis{gap:8px}
+  .kpi{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:3px;min-height:0;padding:10px 10px 9px;border-radius:14px}
+  .kpi-chip,.spark,.wide-only{display:none}
+  .kpi-l{font-size:.7rem}
+  .kpi-v{margin:0;font-size:1.4rem}
+  .list-head{padding:14px 16px 6px}
+  .detail-pane{position:absolute;inset:0;z-index:20;border-radius:0;border:0;box-shadow:none;transform:translateX(104%);visibility:hidden;transition:transform .45s var(--ease),visibility 0s linear .45s}
+  .shell.show-detail .detail-pane{transform:none;visibility:visible;transition:transform .45s var(--ease),visibility 0s}
+  .app:has(.shell.show-detail) :is(.side,.notices){display:none}
+  .back-btn{display:inline-flex}
+  .req{padding:14px 16px 28px}
+  .req h2{font-size:1.45rem}
+  .req-contact{padding:10px 12px}
+  .notes{font-size:16px}
+  .notices{padding:0 calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left))}
+  .notices:has(.bar:not([hidden])){padding-bottom:10px}
+  .bar{min-height:36px;padding:5px 6px 5px 10px;gap:4px 8px;font-size:.78rem;line-height:1.4}
+  .side{padding-bottom:10px}
+  .filters button{min-height:34px;padding:4px 11px;gap:7px;font-size:.82rem}
+  .filters button svg{width:15px;height:15px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+<noscript><style>html:not(.unframed) body{display:block!important}#bootMsg{display:none}</style></noscript>
+</head>
+<body>
+
+<!-- ================= LOADING ================= -->
+<div class="boot" id="vBoot">
+  <span class="logo" aria-hidden="true"><span class="brk">[</span>MeliaSites<span class="dot"></span><span class="brk">]</span></span>
+  <p class="boot-msg" id="bootMsg" role="status">Loading your CRM…</p>
+  <noscript><p class="noscript">The CRM needs JavaScript. Turn it on for this site, then reload.</p></noscript>
+</div>
+
+<!-- ================= FIRST-TIME SETUP (shown until firebaseConfig is filled in) ================= -->
+<main class="center setup-view" id="vSetup" hidden>
+  <button class="icon-btn theme-btn corner" type="button" aria-label="Switch to dark theme">
+    <svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    <svg class="moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
+  <div class="panel setup">
+    <a class="brand panel-brand" href="./" aria-label="MeliaSites website"><span class="brand-tile" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 4.5h-3v15h3M15.5 4.5h3v15h-3"/><circle cx="12" cy="15.2" r="1.9" fill="currentColor" stroke="none"/></svg></span><span class="brand-text"><b>MeliaSites</b><small>crm</small></span></a>
+    <p class="eyebrow">crm setup</p>
+    <h1>Connect your CRM</h1>
+    <p class="sub">Every quote request and message from your website gets saved in your own free Firebase database, and this page is where you read them. It’s a one-time setup, about 10 minutes, with no credit card.</p>
+    <p class="warn" id="setupWarn" hidden>The <code>firebaseConfig</code> block in admin.html has a typo, so it couldn’t be read. Paste in only the part from <code>const firebaseConfig = {</code> down to <code>};</code>, exactly as Firebase shows it.</p>
+    <ol class="steps">
+      <li>
+        <h2>Create a Firebase project</h2>
+        <p>Go to <a href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer">console.firebase.google.com</a>, sign in with your MeliaSites Google account and click <b>Create a project</b>. Call it anything, like “meliasites”. Google Analytics can stay off.</p>
+      </li>
+      <li>
+        <h2>Create the database</h2>
+        <p>Open <b>Firestore Database</b> from the menu (or type “Firestore” in the search bar at the top). Not <i>Realtime Database</i>: that’s a different product the CRM doesn’t use. Click <b>Create database</b>, pick <b>Standard edition</b> if it asks, keep the ID <b>(default)</b>, pick a <b>United States</b> location and choose <b>production mode</b>.</p>
+      </li>
+      <li>
+        <h2>Make your admin login</h2>
+        <p>Open <b>Authentication</b> and click <b>Get started</b>. Under <b>Sign-in method</b>, choose <b>Email/Password</b>, turn it on and save. Then on the <b>Users</b> tab, click <b>Add user</b>. For the email, enter <b>MeliaSites@gmail.com</b> (you’ll sign in with the username <b>meliasites</b>) and type the password you want. Copy the <b>User UID</b> shown next to it.</p>
+        <p>Then open Authentication’s <b>Settings</b> tab, go to <b>User actions</b> and untick <b>Enable create (sign-up)</b>, so nobody else can make an account.</p>
+      </li>
+      <li>
+        <h2>Lock the database to you</h2>
+        <p>Paste your User UID here. Then in Firestore, open the <b>Rules</b> tab, replace everything there with these rules and click <b>Publish</b>.</p>
+        <label class="field"><span class="field-label">your user uid</span><input class="input" id="uidIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="28 letters and numbers"></label>
+        <div class="rules-box">
+          <div class="rules-bar"><span>firestore rules</span><button class="btn btn-ghost btn-sm" type="button" id="copySetupRules">Copy rules</button></div>
+          <pre id="setupRules" tabindex="0" aria-label="Firestore rules"></pre>
+        </div>
+      </li>
+      <li>
+        <h2>Connect the website</h2>
+        <p>Click the gear icon, then <b>Project settings</b>. Under <b>Your apps</b>, click the web icon <b>&lt;/&gt;</b>, give it a nickname and click <b>Register app</b>. Firebase shows a <code>firebaseConfig</code> block. Copy only that block and paste it over the one in <b>both</b> files. Search each file for <code>const firebaseConfig</code> to find it.</p>
+        <p>Upload <b>index.html</b> and <b>admin.html</b> to GitHub. Then click <b>Admin login</b> at the bottom of your site and sign in with the username <b>meliasites</b> and your password.</p>
+      </li>
+    </ol>
+    <p class="note">The <code>firebaseConfig</code> isn’t a password. Every Firebase website shows it. The rules from step 4 are what keep your requests private.</p>
+    <div class="setup-foot">
+      <a class="btn btn-primary" href="?demo">Preview with sample data</a>
+      <a class="btn btn-ghost" href="./">Back to the website</a>
+    </div>
+  </div>
+</main>
+
+<!-- ================= SIGN IN ================= -->
+<main class="center" id="vLogin" hidden>
+  <button class="icon-btn theme-btn corner" type="button" aria-label="Switch to dark theme">
+    <svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    <svg class="moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
+  <form class="panel login" id="loginForm" novalidate>
+    <a class="brand panel-brand" href="./" aria-label="MeliaSites website"><span class="brand-tile" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 4.5h-3v15h3M15.5 4.5h3v15h-3"/><circle cx="12" cy="15.2" r="1.9" fill="currentColor" stroke="none"/></svg></span><span class="brand-text"><b>MeliaSites</b><small>crm</small></span></a>
+    <p class="eyebrow">admin</p>
+    <h1>Sign in</h1>
+    <p class="sub">Your website’s requests are waiting inside.</p>
+    <label class="field"><span class="field-label">username</span><input class="input" id="lgEmail" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+    <div class="field">
+      <label class="field-label" for="lgPass">password</label>
+      <span class="pw"><input class="input" id="lgPass" type="password" autocomplete="current-password" required><button class="pw-toggle" id="pwToggle" type="button" aria-label="Show password" aria-pressed="false">show</button></span>
+    </div>
+    <p class="form-msg" id="loginMsg" aria-live="polite"></p>
+    <button class="btn btn-primary" id="loginBtn" type="submit"><span class="lbl">Sign in</span></button>
+    <div class="login-foot"><button class="link-btn" id="forgotBtn" type="button">Forgot password?</button><a href="./">Back to the website</a></div>
+  </form>
+</main>
+
+<!-- ================= THE CRM ================= -->
+<div class="app" id="vApp" hidden>
+  <aside class="side" aria-label="Filters and tools">
+    <a class="brand" href="./" aria-label="Open the MeliaSites website">
+      <span class="brand-tile" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 4.5h-3v15h3M15.5 4.5h3v15h-3"/><circle cx="12" cy="15.2" r="1.9" fill="currentColor" stroke="none"/></svg></span>
+      <span class="brand-text"><b>MeliaSites</b><small>crm</small></span>
+    </a>
+    <p class="side-h">requests</p>
+    <div class="filters" id="filters" role="group" aria-label="Show requests by status">
+      <button type="button" data-f="all" aria-pressed="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13.5 6.6 6h10.8L20 13.5V18a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18z"/><path d="M4 13.5h4.4l1.4 2.4h4.4l1.4-2.4H20"/></svg>All requests<b data-c="all">0</b></button>
+      <button type="button" class="s-new" data-f="new" aria-pressed="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5 13.9 10l5.6 2-5.6 2L12 19.5 10.1 14l-5.6-2 5.6-2z"/></svg>New<b data-c="new">0</b></button>
+      <button type="button" class="s-replied" data-f="replied" aria-pressed="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 7 4.5 12l5 5"/><path d="M4.5 12h9.5a5.5 5.5 0 0 1 5.5 5.5V19"/></svg>Replied<b data-c="replied">0</b></button>
+      <button type="button" class="s-quoted" data-f="quoted" aria-pressed="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M10 12.5h5M10 16h5"/></svg>Quoted<b data-c="quoted">0</b></button>
+      <button type="button" class="s-won" data-f="won" aria-pressed="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m8.6 12.2 2.3 2.3 4.5-4.8"/></svg>Won<b data-c="won">0</b></button>
+      <button type="button" class="s-closed" data-f="closed" aria-pressed="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="4.5" rx="1.2"/><path d="M5.5 9v9.5A1.5 1.5 0 0 0 7 20h10a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4"/></svg>Closed<b data-c="closed">0</b></button>
+    </div>
+    <div class="side-foot">
+      <div class="account"><span class="avatar" id="whoAvatar" aria-hidden="true"></span><span class="account-text"><small id="whoLabel">signed in as</small><span class="who" id="who"></span></span></div>
+      <button class="btn btn-ghost btn-sm" id="exportBtn" type="button" title="Download every request as a spreadsheet"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Export CSV</button>
+    </div>
+  </aside>
+
+  <header class="top">
+    <a class="brand brand-top" href="./" aria-label="Open the MeliaSites website">
+      <span class="brand-tile" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 4.5h-3v15h3M15.5 4.5h3v15h-3"/><circle cx="12" cy="15.2" r="1.9" fill="currentColor" stroke="none"/></svg></span>
+      <span class="brand-text"><b>MeliaSites</b><small>crm</small></span>
+    </a>
+    <div class="hello"><div class="hello-row"><h1 id="hello">Hello</h1><span class="demo-chip" id="demoChip" title="This is sample data. Nothing you do here is saved." hidden>preview · nothing is saved</span></div><p id="helloSub"></p></div>
+    <label class="search">
+      <span class="sr-only">Search requests</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search names, emails, notes…" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd>
+    </label>
+    <div class="top-actions">
+      <button class="icon-btn theme-btn" type="button" aria-label="Switch to dark theme">
+        <svg class="sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button class="btn btn-ghost btn-sm" id="signOut" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <div class="notices">
+    <div class="bar bar-demo" id="demoBar" hidden><b>preview</b><span>Sample data. Nothing you do here is saved.</span></div>
+    <div class="bar bar-retain" id="retainBar" hidden><span id="retainText"></span><button class="btn btn-ghost btn-sm" id="retainBtn" type="button">Delete them</button></div>
+  </div>
+
+  <div class="shell" id="shell">
+    <section class="kpis" aria-label="At a glance">
+      <div class="card kpi"><p class="kpi-l">New<span class="wide-only"> requests</span></p><span class="kpi-chip hot" id="kNewChip" hidden></span><b class="kpi-v" id="stNew">0</b></div>
+      <div class="card kpi"><p class="kpi-l">This week</p><span class="kpi-chip" id="kWeekChip" hidden></span><b class="kpi-v" id="stWeek">0</b><svg class="spark" id="kSpark" viewBox="0 0 96 30" aria-hidden="true"><defs><linearGradient id="kSparkFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".22"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path id="kSparkArea" fill="url(#kSparkFill)"/><path id="kSparkLine" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/><circle id="kSparkDot" r="2.6" fill="currentColor"/></svg></div>
+      <div class="card kpi"><p class="kpi-l">Open</p><span class="kpi-chip" id="kOpenChip" hidden></span><b class="kpi-v" id="stOpen">0</b></div>
+      <div class="card kpi"><p class="kpi-l">Won</p><span class="kpi-chip up" id="kWonChip" hidden></span><b class="kpi-v" id="stWon">0</b></div>
+    </section>
+
+    <section class="card list-pane" aria-labelledby="listTitle">
+      <div class="list-head"><h2 id="listTitle">All requests</h2><span id="listCount"></span></div>
+      <div class="empty" id="listEmpty" hidden></div>
+      <ul class="list" id="list"></ul>
+    </section>
+
+    <section class="card detail-pane" id="detail" aria-label="Request details">
+      <div class="empty detail-empty" id="detailEmpty"><p class="brk-h">[ no request open ]</p><p id="detailEmptyText">Pick a request to see everything they sent.</p></div>
+      <article class="req" id="req" hidden>
+        <button class="back-btn" id="backBtn" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>All requests</button>
+        <header class="req-head" id="dHead">
+          <span class="avatar" id="dAvatar" aria-hidden="true"></span>
+          <div class="req-id">
+            <p class="req-kicker" id="dKicker"></p>
+            <h2 id="dName" tabindex="-1"></h2>
+            <p class="req-biz" id="dBiz"></p>
+          </div>
+        </header>
+        <div class="req-contact">
+          <div class="req-email"><a id="dEmail"></a><button class="chip-btn" id="dCopy" type="button">copy</button></div>
+          <div class="req-actions">
+            <a class="btn btn-primary btn-sm" id="dGmail" target="_blank" rel="noopener noreferrer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Reply in Gmail</a>
+            <a class="btn btn-ghost btn-sm" id="dMail">Reply in mail app</a>
+          </div>
+        </div>
+        <div class="sec">
+          <p class="sec-h" id="stH">status</p>
+          <div class="seg" id="dStatus" role="radiogroup" aria-labelledby="stH">
+            <label class="s-new"><input type="radio" name="dst" value="new"><span>New</span></label>
+            <label class="s-replied"><input type="radio" name="dst" value="replied"><span>Replied</span></label>
+            <label class="s-quoted"><input type="radio" name="dst" value="quoted"><span>Quoted</span></label>
+            <label class="s-won"><input type="radio" name="dst" value="won"><span>Won</span></label>
+            <label class="s-closed"><input type="radio" name="dst" value="closed"><span>Closed</span></label>
+          </div>
+        </div>
+        <dl class="sec facts" id="dFacts"></dl>
+        <div class="sec"><p class="sec-h" id="dMsgH">message</p><p class="msg" id="dMsg"></p></div>
+        <div class="sec">
+          <div class="sec-h"><label for="dNotes">private notes</label><span class="saved" id="dSaved" aria-live="polite"></span></div>
+          <textarea class="notes" id="dNotes" maxlength="20000" placeholder="Only you can see these. Call notes, budget, next steps…"></textarea>
+        </div>
+        <footer class="req-foot"><span id="dMeta"></span><button class="del-btn" id="dDelete" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Delete</button></footer>
+      </article>
+    </section>
+  </div>
+
+  <section class="rules-help" id="rulesHelp" hidden>
+    <div class="panel">
+      <p class="eyebrow">one last step</p>
+      <h1>Lock the database to your account</h1>
+      <p class="sub">You’re signed in as <b id="rhEmail"></b>, but your Firestore rules don’t let this account read requests yet. Copy the rules below. Your account’s ID is already filled in. In Firebase, open <b>Firestore Database → Rules</b>, replace everything, click <b>Publish</b>, then reload this page.</p>
+      <div class="uid-row"><span class="field-label">your user uid</span><code id="rhUid"></code><button class="chip-btn" id="rhCopyUid" type="button">copy</button></div>
+      <div class="rules-box">
+        <div class="rules-bar"><span>firestore rules</span><button class="btn btn-ghost btn-sm" type="button" id="rhCopy">Copy rules</button></div>
+        <pre id="rhRules" tabindex="0" aria-label="Firestore rules"></pre>
+      </div>
+      <div class="setup-foot"><button class="btn btn-primary" id="rhReload" type="button">I published them, reload</button></div>
+    </div>
+  </section>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<dialog class="confirm" id="confirmDlg" aria-labelledby="cfTitle" aria-describedby="cfText">
+  <h2 id="cfTitle"></h2>
+  <p id="cfText"></p>
+  <div class="cf-actions"><button class="btn btn-ghost btn-sm" id="cfNo" type="button">Cancel</button><button class="btn btn-danger btn-sm" id="cfYes" type="button">Delete</button></div>
+</dialog>
+
+<script>
+/* =====================================================================
+   YOUR CRM CONNECTION  (README → "Set up the CRM", step 5)
+   Paste the same firebaseConfig block you put in index.html over the
+   one below. It isn't a secret: every Firebase website shows it.
+   Your Firestore rules are what keep the requests private.
+   ===================================================================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyDCSQ4XsBFhmZVItMj5BiGvWzTJE06eHoA",
+  authDomain: "meliasites-79568.firebaseapp.com",
+  databaseURL: "https://meliasites-79568-default-rtdb.firebaseio.com",
+  projectId: "meliasites-79568",
+  storageBucket: "meliasites-79568.firebasestorage.app",
+  messagingSenderId: "48403900704",
+  appId: "1:48403900704:web:05d3dc17ce24f2aad7cf45"
+};
+</script>
+
+<script type="module">
+/* =====================================================================
+   MeliaSites CRM
+   Reads the requests your website saves in Cloud Firestore. Everything a
+   visitor typed is shown with textContent only, never as HTML.
+   ===================================================================== */
+const BUSINESS_EMAIL = "MeliaSites@gmail.com";
+// The sign-in box takes this username and signs in as BUSINESS_EMAIL, so that email must be
+// your admin user in Firebase (Authentication → Users). Typing the full email works too.
+// Your password is never in this file: Firebase checks it.
+const ADMIN_USERNAME = "meliasites";
+const signInEmail = (typed) => { const t = String(typed || "").trim(); return t.toLowerCase() === ADMIN_USERNAME ? BUSINESS_EMAIL.toLowerCase() : t; };
+const NO_MATCH = "That username and password don’t match. Try again, or reset your password.";
+const MAX_ROWS = 1000;          // newest requests loaded at once
+const RETAIN_DAYS = 730;        // privacy policy: delete requests 24 months after the last contact
+const STATUS_LABEL = { new: "New", replied: "Replied", quoted: "Quoted", won: "Won", closed: "Closed" };
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const UID_PLACEHOLDER = "PASTE-YOUR-USER-UID-HERE";
+/* same text as firestore.rules */
+const RULES = `rules_version = '2';
+
+// MeliaSites CRM: Firestore security rules.
+// Paste into Firebase console → Firestore Database → Rules, then press Publish.
+// Before publishing, put your User UID inside isAdmin() below
+// (Authentication → Users → the "User UID" column).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Only your admin account can read, change or delete requests.
+    function isAdmin() {
+      return request.auth != null && request.auth.uid == "PASTE-YOUR-USER-UID-HERE";
+    }
+
+    function isText(v, min, max) {
+      return v is string && v.size() >= min && v.size() <= max;
+    }
+
+    match /requests/{requestId} {
+      // Anyone can SEND a request from the website, but only a clean, brand-new one.
+      allow create: if
+        request.resource.data.keys().hasOnly(['kind', 'name', 'email', 'business', 'message', 'needs', 'pages', 'timing', 'status', 'createdAt']) &&
+        request.resource.data.keys().hasAll(['kind', 'name', 'email', 'business', 'message', 'needs', 'pages', 'timing', 'status', 'createdAt']) &&
+        request.resource.data.kind in ['quote', 'message'] &&
+        isText(request.resource.data.name, 1, 80) &&
+        isText(request.resource.data.email, 5, 200) &&
+        request.resource.data.email.matches('[^@ ]+@[^@ ]+[.][^@ ]+') &&
+        isText(request.resource.data.business, 0, 120) &&
+        isText(request.resource.data.message, 0, 4000) &&
+        (request.resource.data.kind == 'quote' || request.resource.data.message.size() > 0) &&
+        request.resource.data.needs is list &&
+        request.resource.data.needs.size() <= 12 &&
+        isText(request.resource.data.pages, 0, 40) &&
+        isText(request.resource.data.timing, 0, 40) &&
+        request.resource.data.status == 'new' &&
+        request.resource.data.createdAt == request.time;
+
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Everything else in the database stays locked.
+  }
+}
+`;
+
+const $ = (id) => document.getElementById(id);
+const root = document.documentElement;
+const cfg = (typeof firebaseConfig !== "undefined" && firebaseConfig) || {};
+const filled = (v) => typeof v === "string" && v.length > 3 && !/PASTE/i.test(v);
+const READY = /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(String(cfg.projectId || "")) && filled(cfg.apiKey) && filled(cfg.authDomain);
+const DEMO = new URLSearchParams(location.search).has("demo");
+const narrow = matchMedia("(max-width: 759px)");
+
+const state = { backend: null, unsub: null, user: null, rows: [], byId: new Map(), known: null, loaded: false, slow: false, error: "", filter: "all", q: "", selected: null };
+let authApi = null, signOutFn = null, slowTimer = 0, noteTimer = 0, noteFor = null, pushed = false;
+
+/* ---------- small helpers ---------- */
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  if (attrs) for (const k of Object.keys(attrs)) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v; else el.setAttribute(k, v === true ? "" : String(v));
+  }
+  for (const kid of kids) { if (kid == null || kid === false || kid === "") continue; el.append(kid instanceof Node ? kid : document.createTextNode(String(kid))); }
+  return el;
+}
+const fmtFull = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+const fmtDay = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
+const fmtDayYear = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" });
+const fmtWeekday = new Intl.DateTimeFormat(undefined, { weekday: "short" });
+const dayStart = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+function ago(d) {
+  const now = Date.now(), s = (now - d.getTime()) / 1000;
+  if (s < 60) return "now";
+  if (s < 3600) return Math.floor(s / 60) + "m";
+  const days = Math.round((dayStart(now) - dayStart(d)) / 864e5);
+  if (days === 0) return Math.floor(s / 3600) + "h";
+  if (days === 1) return "Yesterday";
+  if (days < 7) return fmtWeekday.format(d);
+  return d.getFullYear() === new Date(now).getFullYear() ? fmtDay.format(d) : fmtDayYear.format(d);
+}
+function agoLong(d) {
+  const s = (Date.now() - d.getTime()) / 1000;
+  if (s < 60) return "just now";
+  if (s < 3600) { const m = Math.floor(s / 60); return m + (m === 1 ? " minute ago" : " minutes ago"); }
+  if (s < 86400) { const n = Math.floor(s / 3600); return n + (n === 1 ? " hour ago" : " hours ago"); }
+  return "on " + fmtDayYear.format(d);
+}
+const pad = (n) => String(n).padStart(2, "0");
+const stamp = (d) => d ? d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) : "";
+const kindName = (r) => r.kind === "quote" ? "quote request" : "message";
+const firstName = (n) => String(n || "").trim().split(/\s+/)[0] || "there";
+const addr = (email) => encodeURIComponent(email).replace(/%40/g, "@");   // keeps ?cc= tricks out of mailto links
+const rulesText = (uid) => RULES.split(UID_PLACEHOLDER).join(uid || UID_PLACEHOLDER);
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    const ta = h("textarea", { readonly: true, style: "position:fixed;top:0;left:0;opacity:0" });
+    ta.value = text; document.body.append(ta); ta.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch (e2) {}
+    ta.remove(); return ok;
+  }
+}
+function flash(btn, ok) {
+  const was = btn.dataset.label || (btn.dataset.label = btn.textContent);
+  btn.textContent = ok ? "Copied!" : "Select it and copy";
+  clearTimeout(btn._t); btn._t = setTimeout(() => { btn.textContent = was; }, 1800);
+}
+function toast(text, action) {
+  const box = $("toasts"), el = h("div", { class: "toast" }, h("i", { "aria-hidden": "true" }), h("span", null, text));
+  let timer = 0;
+  const close = () => { clearTimeout(timer); el.classList.add("out"); setTimeout(() => el.remove(), 260); };
+  if (action) { const b = h("button", { type: "button" }, action.label); b.addEventListener("click", () => { close(); action.fn(); }); el.append(b); }
+  box.append(el);
+  while (box.children.length > 3) box.firstElementChild.remove();
+  timer = setTimeout(close, action ? 8000 : 4000);
+}
+function confirmBox(title, text, yes) {
+  const dlg = $("confirmDlg"), y = $("cfYes"), n = $("cfNo");
+  $("cfTitle").textContent = title; $("cfText").textContent = text; y.textContent = yes;
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (v) => { if (done) return; done = true; y.onclick = n.onclick = dlg.onclick = dlg.onclose = null; if (dlg.open) dlg.close(); resolve(v); };
+    y.onclick = () => finish(true); n.onclick = () => finish(false);
+    dlg.onclick = (e) => { if (e.target === dlg) finish(false); };
+    dlg.onclose = () => finish(false);
+    dlg.showModal(); n.focus();
+  });
+}
+function errText(err) {
+  const c = (err && err.code) || "";
+  if (c === "permission-denied") return "Your account isn’t allowed to do that. Check the UID in your Firestore rules.";
+  if (c === "unavailable" || c === "deadline-exceeded") return "You seem to be offline. Try again when you’re back online.";
+  return "Please try again.";
+}
+function authMsg(err) {
+  const c = (err && err.code) || "";
+  if (/invalid-credential|invalid-login-credentials|wrong-password|user-not-found|invalid-email/.test(c)) return NO_MATCH;
+  if (c === "auth/too-many-requests") return "Too many tries. Wait a few minutes, or reset your password.";
+  if (c === "auth/network-request-failed") return "Can’t reach Firebase. Check your internet connection.";
+  if (c === "auth/operation-not-allowed") return "Email/password sign-in isn’t turned on yet. In Firebase, open Authentication → Sign-in method.";
+  if (c === "auth/user-disabled") return "This account is turned off in Firebase.";
+  if (/api-key|app-not-authorized|invalid-app/.test(c)) return "The firebaseConfig in admin.html doesn’t match your Firebase project. Paste it in again.";
+  return "Couldn’t sign in" + (c ? " (" + c.replace("auth/", "") + ")" : "") + ". Try again.";
+}
+
+/* ---------- views ---------- */
+function show(id) { for (const v of ["vBoot", "vSetup", "vLogin", "vApp"]) $(v).hidden = v !== id; }
+const bootMsg = (t) => { $("bootMsg").textContent = t; };
+
+/* ---------- light / dark (same setting as the website) ---------- */
+function applyTheme(t) {
+  root.setAttribute("data-theme", t);
+  const m = $("metaTheme"); if (m) m.setAttribute("content", t === "dark" ? "#15100C" : "#F5F0E8");
+  for (const b of document.querySelectorAll(".theme-btn")) b.setAttribute("aria-label", t === "dark" ? "Switch to light theme" : "Switch to dark theme");
+}
+applyTheme(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".theme-btn")) return;
+  const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  applyTheme(next);
+  try { localStorage.setItem("ms-theme", next); } catch (err) {}
+});
+
+/* ---------- first-time setup ---------- */
+function showSetup() {
+  show("vSetup");
+  document.title = "Set up · MeliaSites CRM";
+  $("setupWarn").hidden = typeof firebaseConfig !== "undefined";
+  const input = $("uidIn"), pre = $("setupRules");
+  const fill = () => { const v = input.value.trim(); pre.textContent = rulesText(/^[A-Za-z0-9]{10,128}$/.test(v) ? v : ""); };
+  input.addEventListener("input", fill); fill();
+  $("copySetupRules").addEventListener("click", async (e) => { const b = e.currentTarget; flash(b, await copyText(pre.textContent)); });
+}
+
+/* ---------- sign in ---------- */
+function loginMsg(text, tone) { const m = $("loginMsg"); m.textContent = text || ""; if (tone) m.setAttribute("data-tone", tone); else m.removeAttribute("data-tone"); }
+function showLogin() {
+  show("vLogin");
+  document.title = "Sign in · MeliaSites CRM";
+  setTimeout(() => { ($("lgEmail").value ? $("lgPass") : $("lgEmail")).focus(); }, 40);
+}
+$("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = $("loginBtn");
+  if (!authApi || btn.getAttribute("aria-disabled") === "true") return;
+  const typed = $("lgEmail").value.trim(), pass = $("lgPass").value, email = signInEmail(typed);
+  if (!typed) { loginMsg("Enter your username.", "err"); $("lgEmail").focus(); return; }
+  if (!pass) { loginMsg("Enter your password.", "err"); $("lgPass").focus(); return; }
+  if (!EMAIL_RE.test(email)) { loginMsg(NO_MATCH, "err"); $("lgPass").select(); return; }
+  btn.setAttribute("aria-disabled", "true"); btn.querySelector(".lbl").textContent = "Signing in…"; loginMsg("");
+  try { await authApi.A.signInWithEmailAndPassword(authApi.auth, email, pass); $("lgPass").value = ""; }
+  catch (err) { loginMsg(authMsg(err), "err"); $("lgPass").select(); }
+  finally { btn.removeAttribute("aria-disabled"); btn.querySelector(".lbl").textContent = "Sign in"; }
+});
+$("pwToggle").addEventListener("click", () => {
+  const p = $("lgPass"), showIt = p.type === "password";
+  p.type = showIt ? "text" : "password";
+  $("pwToggle").textContent = showIt ? "hide" : "show";
+  $("pwToggle").setAttribute("aria-pressed", String(showIt));
+});
+$("forgotBtn").addEventListener("click", async () => {
+  if (!authApi) return;
+  const typed = $("lgEmail").value.trim(), email = signInEmail(typed);
+  if (!EMAIL_RE.test(email)) { loginMsg("Type your username above first, then press “Forgot password?” again.", "err"); $("lgEmail").focus(); return; }
+  try {
+    await authApi.A.sendPasswordResetEmail(authApi.auth, email);
+    loginMsg(email === typed ? "If that email has an admin account, a reset link is on its way. Check your inbox and spam folder." : "If " + BUSINESS_EMAIL + " is your admin account, a reset link is on its way there. Check the inbox and spam folder.", "ok");
+  }
+  catch (err) {
+    const c = (err && err.code) || "";
+    loginMsg(c === "auth/too-many-requests" ? "Too many tries. Wait a few minutes, then try again." : c === "auth/network-request-failed" ? "Can’t reach Firebase. Check your internet connection." : "Couldn’t send the reset email. Try again in a minute.", "err");
+  }
+});
+
+/* ---------- Firebase ---------- */
+async function initFirebase() {
+  show("vBoot"); bootMsg("Loading your CRM…");
+  let mods;
+  try { mods = await Promise.all([import("firebase/app"), import("firebase/auth"), import("firebase/firestore")]); }
+  catch (err) { console.error(err); bootMsg("Couldn’t load the sign-in tools from Google. Check your internet connection or turn off any content blocker for this page, then reload."); return; }
+  const [{ initializeApp }, A, F] = mods;
+  let auth, db;
+  try {
+    const app = initializeApp(cfg);
+    auth = A.initializeAuth(app, { persistence: [A.indexedDBLocalPersistence, A.browserLocalPersistence] });
+    db = F.getFirestore(app);
+  } catch (err) { console.error(err); bootMsg("The firebaseConfig in admin.html doesn’t look right. Paste it in again from Firebase (Project settings → Your apps)."); return; }
+  authApi = { A, auth };
+  signOutFn = () => A.signOut(auth);
+  A.onAuthStateChanged(auth, (user) => {
+    if (user) startApp(firebaseBackend(F, db), user);
+    else { stopApp(); showLogin(); }
+  });
+}
+function firebaseBackend(F, db) {
+  const ref = (id) => F.doc(db, "requests", id);
+  return {
+    demo: false,
+    subscribe(onData, onError) {
+      const q = F.query(F.collection(db, "requests"), F.orderBy("createdAt", "desc"), F.limit(MAX_ROWS));
+      return F.onSnapshot(q, (snap) => onData(snap.docs.map((d) => normalize(d.id, d.data({ serverTimestamps: "estimate" })))), onError);
+    },
+    update: (id, patch) => F.updateDoc(ref(id), { ...patch, updatedAt: F.serverTimestamp() }),
+    remove: (id) => F.deleteDoc(ref(id)),
+    async removeMany(ids) {
+      for (let i = 0; i < ids.length; i += 400) {
+        const batch = F.writeBatch(db);
+        for (const id of ids.slice(i, i + 400)) batch.delete(ref(id));
+        await batch.commit();
+      }
+    }
+  };
+}
+
+/* ---------- sample data for ?demo (nothing is saved) ---------- */
+function demoBackend() {
+  const now = Date.now(), MIN = 6e4, HR = 36e5, DAY = 864e5;
+  const mk = (id, age, o) => ({ id, kind: "quote", name: "", email: "", business: "", message: "", needs: [], pages: "", timing: "", status: "new", notes: "", createdAt: new Date(now - age), updatedAt: null, ...o });
+  let data = [
+    mk("d1", 25 * MIN, { name: "Jordan Smith", email: "jordan@example.com", business: "Smith Landscaping", needs: ["A new website", "Online booking"], pages: "4–7 pages", timing: "Within a month", message: "We do lawn care and stone patios. I’d love for people to book a free estimate online instead of calling." }),
+    mk("d2", 3 * HR + 10 * MIN, { name: "Priya Patel", email: "priya@example.com", business: "Bloom Studio", needs: ["A redesign of my current site", "Logo & branding"], pages: "1–3 pages", timing: "In a few months", message: "Our flower shop’s site is from 2016 and it shows. It mostly needs to look good on phones.", status: "replied", notes: "Sent an intro email. She wants to see two or three examples first.", updatedAt: new Date(now - 2 * HR) }),
+    mk("d3", 26 * HR, { name: "Marcus Reed", email: "marcus@example.com", business: "Reed Auto Detailing", needs: ["An online store", "Online booking"], pages: "8+ pages", timing: "As soon as possible", message: "Selling detailing kits and taking bookings. Right now everything happens in Instagram DMs.", status: "quoted", notes: "Quote sent. Follow up Friday.", updatedAt: new Date(now - 20 * HR) }),
+    mk("d4", 2 * DAY + 4 * HR, { kind: "message", name: "Elena Torres", email: "elena@example.com", message: "Hi! Could I update the menu myself? Our specials change every Monday." }),
+    mk("d5", 6 * DAY, { name: "Sam Okafor", email: "sam@example.com", business: "Okafor Fitness", needs: ["A back office / CRM", "Online booking"], pages: "4–7 pages", timing: "Within a month", message: "Need class sign-ups and a member list I can manage myself.", status: "won", notes: "Signed! Kickoff call Monday at 10.", updatedAt: new Date(now - 4 * DAY) }),
+    mk("d6", 790 * DAY, { kind: "message", name: "Hannah Lee", email: "hannah@example.com", message: "Do you build simple one-page sites for photographers?", status: "closed", notes: "Went with a friend’s template.", updatedAt: new Date(now - 785 * DAY) })
+  ];
+  let listener = null, arrival = 0;
+  const emit = () => { if (listener) listener(data.map((r) => normalize(r.id, r)).sort((a, b) => b.createdAt - a.createdAt)); };
+  const later = () => new Promise((res) => setTimeout(() => { emit(); res(); }, 80));
+  return {
+    demo: true,
+    subscribe(onData) {
+      listener = onData; setTimeout(emit, 300);
+      arrival = setTimeout(() => {
+        data.push(mk("d7", 0, { name: "Chris Nguyen", email: "chris@example.com", business: "Nguyen Plumbing", needs: ["A new website", "Local SEO"], pages: "1–3 pages", timing: "As soon as possible", message: "Need something simple that shows up when people nearby search for a plumber.", createdAt: new Date() }));
+        emit();
+      }, 9000);
+      return () => { listener = null; clearTimeout(arrival); };
+    },
+    update(id, patch) { data = data.map((r) => r.id === id ? { ...r, ...patch, updatedAt: new Date() } : r); return later(); },
+    remove(id) { data = data.filter((r) => r.id !== id); return later(); },
+    removeMany(ids) { const gone = new Set(ids); data = data.filter((r) => !gone.has(r.id)); return later(); }
+  };
+}
+
+/* ---------- one clean shape for every request ---------- */
+function toDate(v) {
+  if (v instanceof Date) return isNaN(v) ? null : v;
+  if (v && typeof v.toDate === "function") { try { return v.toDate(); } catch (e) { return null; } }
+  return null;
+}
+const txt = (v, n) => typeof v === "string" ? v.slice(0, n) : "";
+function normalize(id, d) {
+  const r = {
+    id, kind: d.kind === "message" ? "message" : "quote",
+    name: txt(d.name, 200).trim() || "(no name)", email: txt(d.email, 320).trim(), business: txt(d.business, 200),
+    message: txt(d.message, 8000), needs: Array.isArray(d.needs) ? d.needs.filter((x) => typeof x === "string").slice(0, 20).map((x) => x.slice(0, 120)) : [],
+    pages: txt(d.pages, 60), timing: txt(d.timing, 60), status: STATUS_LABEL[d.status] ? d.status : "new", notes: txt(d.notes, 20000),
+    createdAt: toDate(d.createdAt), updatedAt: toDate(d.updatedAt)
+  };
+  r.hay = [r.name, r.email, r.business, r.message, r.needs.join(" "), r.pages, r.timing, r.notes, kindName(r)].join(" ").toLowerCase();
+  return r;
+}
+
+/* ---------- start / stop ---------- */
+function startApp(backend, user) {
+  if (state.backend && user && state.user && state.user.uid === user.uid) return;
+  stopApp();
+  state.backend = backend; state.user = user || null;
+  $("demoBar").hidden = $("demoChip").hidden = !backend.demo;
+  $("signOut").textContent = backend.demo ? "Exit preview" : "Sign out";
+  const em = user && user.email ? user.email : "";
+  $("who").textContent = backend.demo ? "Sample data" : em; $("who").title = em;
+  $("whoLabel").textContent = backend.demo ? "preview" : "signed in as";
+  $("whoAvatar").textContent = backend.demo ? "P" : initial(em);
+  $("rulesHelp").hidden = true; $("shell").hidden = false;
+  show("vApp");
+  render();
+  slowTimer = setTimeout(() => { if (!state.loaded) { state.slow = true; renderList(); } }, 12000);
+  state.unsub = backend.subscribe(onRows, onSnapError);
+}
+function stopApp() {
+  if (noteFor) flushNotes();
+  if (state.unsub) { try { state.unsub(); } catch (e) {} }
+  clearTimeout(slowTimer);
+  Object.assign(state, { backend: null, unsub: null, user: null, rows: [], byId: new Map(), known: null, loaded: false, slow: false, error: "", selected: null });
+  $("shell").classList.remove("show-detail"); pushed = false;
+  $("dNotes").value = "";
+  render();
+}
+function onRows(rows) {
+  const first = state.known === null, before = state.known || new Set();
+  state.known = new Set(rows.map((r) => r.id));
+  state.rows = rows; state.byId = new Map(rows.map((r) => [r.id, r]));
+  state.loaded = true; state.slow = false; state.error = "";
+  if (state.selected && !state.byId.has(state.selected)) { state.selected = null; closeDetail(); }
+  if (first && !narrow.matches && rows.length && !state.selected) state.selected = rows[0].id;
+  if (!first) {
+    const fresh = rows.filter((r) => !before.has(r.id));
+    if (fresh.length === 1) { const r = fresh[0]; toast("New " + kindName(r) + " from " + r.name + ".", { label: "Open", fn: () => select(r.id, true) }); }
+    else if (fresh.length > 1) toast(fresh.length + " new requests just came in.");
+  }
+  render();
+}
+function onSnapError(err) {
+  console.error(err);
+  const code = (err && err.code) || "";
+  state.loaded = true;
+  if (code === "permission-denied") { showRulesHelp(); return; }
+  state.error = code === "not-found" || code === "failed-precondition" || /does not exist/i.test((err && err.message) || "")
+    ? "Couldn’t find your Firestore database. In Firebase, open Firestore Database and make sure it’s been created."
+    : "Couldn’t load your requests" + (code ? " (" + code + ")" : "") + ". Reload the page to try again.";
+  render();
+}
+function showRulesHelp() {
+  $("shell").hidden = true; $("rulesHelp").hidden = false;
+  const uid = state.user ? state.user.uid : "";
+  $("rhEmail").textContent = state.user && state.user.email ? state.user.email : "this account";
+  $("rhUid").textContent = uid || "(unknown)";
+  $("rhRules").textContent = rulesText(uid);
+}
+$("rhCopy").addEventListener("click", async (e) => { const b = e.currentTarget; flash(b, await copyText($("rhRules").textContent)); });
+$("rhCopyUid").addEventListener("click", async (e) => { const b = e.currentTarget; flash(b, await copyText($("rhUid").textContent)); });
+$("rhReload").addEventListener("click", () => location.reload());
+$("signOut").addEventListener("click", async () => {
+  if (noteFor) { try { await flushNotes(); } catch (e) {} }
+  if (state.backend && state.backend.demo) { location.href = location.pathname; return; }
+  stopApp();
+  try { if (signOutFn) await signOutFn(); } catch (e) { console.error(e); }
+});
+
+/* ---------- drawing ---------- */
+function visibleRows() {
+  const q = state.q.trim().toLowerCase();
+  return state.rows.filter((r) => (state.filter === "all" || r.status === state.filter) && (!q || r.hay.includes(q)));
+}
+function render() { renderCounts(); renderList(); renderDetail(); renderRetention(); renderTitle(); renderHello(); }
+function renderCounts() {
+  const c = { all: state.rows.length, new: 0, replied: 0, quoted: 0, won: 0, closed: 0 };
+  for (const r of state.rows) c[r.status]++;
+  for (const el of document.querySelectorAll("[data-c]")) { el.textContent = c[el.dataset.c]; if (el.dataset.c === "new") el.classList.toggle("pill", c.new > 0); }
+  // arrivals per calendar day: days[6] is today, days[0] six days ago; prev = the 7 days before that
+  const midnight = new Date(); midnight.setHours(0, 0, 0, 0);
+  const days = [0, 0, 0, 0, 0, 0, 0]; let prev = 0;
+  for (const r of state.rows) {
+    if (!r.createdAt) continue;
+    const d = new Date(r.createdAt); d.setHours(0, 0, 0, 0);
+    const back = Math.max(0, Math.round((midnight - d) / 864e5));
+    if (back <= 6) days[6 - back]++; else if (back <= 13) prev++;
+  }
+  const week = days.reduce((a, b) => a + b, 0), delta = week - prev, decided = c.won + c.closed;
+  $("stNew").textContent = c.new; $("stWeek").textContent = week; $("stOpen").textContent = c.new + c.replied + c.quoted; $("stWon").textContent = c.won;
+  chip("kNewChip", days[6] ? "+" + days[6] + " today" : "");
+  chip("kWeekChip", week || prev ? (delta > 0 ? "+" + delta : delta < 0 ? "−" + -delta : "same as") + (delta ? " vs last wk" : " last wk") : "", delta > 0 ? "up" : "");
+  chip("kOpenChip", c.quoted ? c.quoted + " quoted" : "");
+  chip("kWonChip", decided ? Math.round(c.won / decided * 100) + "% win rate" : "");
+  renderSpark(days);
+}
+function chip(id, text, tone) {
+  const el = $(id); el.hidden = !text; el.textContent = text;
+  if (tone !== undefined) el.className = "kpi-chip" + (tone ? " " + tone : "");
+}
+function renderSpark(days) {
+  const W = 96, H = 30, pad = 3, max = Math.max(1, ...days), f = (n) => n.toFixed(1);
+  const pts = days.map((v, i) => [pad + i * (W - 2 * pad) / (days.length - 1), H - pad - v / max * (H - 2 * pad - 3)]);
+  let d = "M" + f(pts[0][0]) + " " + f(pts[0][1]);
+  for (let i = 0; i < pts.length - 1; i++) { const [x1, y1] = pts[i], [x2, y2] = pts[i + 1], mx = (x1 + x2) / 2; d += " C" + f(mx) + " " + f(y1) + " " + f(mx) + " " + f(y2) + " " + f(x2) + " " + f(y2); }
+  const last = pts[pts.length - 1];
+  $("kSparkLine").setAttribute("d", d);
+  $("kSparkArea").setAttribute("d", d + " L" + f(last[0]) + " " + H + " L" + f(pts[0][0]) + " " + H + " Z");
+  $("kSparkDot").setAttribute("cx", f(last[0])); $("kSparkDot").setAttribute("cy", f(last[1]));
+}
+function renderHello() {
+  const hr = new Date().getHours(), n = state.rows.filter((r) => r.status === "new").length;
+  $("hello").textContent = hr >= 5 && hr < 12 ? "Good morning" : hr >= 12 && hr < 18 ? "Good afternoon" : "Good evening";
+  $("helloSub").textContent = state.error ? "Something went wrong loading your requests."
+    : !state.loaded ? "Loading your requests…"
+    : n ? "You have " + n + " new " + (n === 1 ? "request" : "requests") + " to answer."
+    : state.rows.length ? "You’re all caught up. Nothing new right now."
+    : "No requests yet. They’ll show up here the moment someone sends one.";
+}
+const initial = (s) => { const m = String(s || "").match(/[\p{L}\p{N}]/u); return m ? m[0].toLocaleUpperCase() : "?"; };
+function snippet(r) {
+  const s = r.kind === "quote" && r.needs.length ? r.needs.join(", ") + (r.message ? " · " + r.message : "") : r.message;
+  return s.length > 140 ? s.slice(0, 140) + "…" : s;
+}
+function itemEl(r) {
+  const sel = r.id === state.selected, isNew = r.status === "new";
+  return h("button", { type: "button", class: "item s-" + r.status + (isNew ? " is-new" : ""), "data-id": r.id, "aria-current": sel ? "true" : null },
+    h("span", { class: "avatar", "aria-hidden": "true" }, initial(r.name)),
+    h("span", { class: "item-body" },
+      h("span", { class: "item-top" },
+        h("span", { class: "item-name" }, r.name),
+        isNew ? h("em", { class: "new-chip", "aria-hidden": "true" }, "new") : null,
+        h("time", { class: "item-time", datetime: r.createdAt ? r.createdAt.toISOString() : null }, r.createdAt ? ago(r.createdAt) : "")),
+      h("span", { class: "item-sub" }, r.business || r.email),
+      h("span", { class: "item-snip" }, h("em", { class: "kind" }, r.kind === "quote" ? "quote" : "message"), snippet(r))),
+    h("span", { class: "sr-only" }, ", " + STATUS_LABEL[r.status]));
+}
+function renderList() {
+  const rows = visibleRows(), list = $("list");
+  const focused = document.activeElement && document.activeElement.closest ? document.activeElement.closest(".item") : null;
+  const focusId = focused ? focused.dataset.id : null;
+  list.replaceChildren(...rows.map((r) => h("li", null, itemEl(r))));
+  if (focusId) { const b = list.querySelector('[data-id="' + CSS.escape(focusId) + '"]'); if (b) b.focus({ preventScroll: true }); }
+  const q = state.q.trim();
+  $("listTitle").textContent = q ? "Search results" : state.filter === "all" ? "All requests" : STATUS_LABEL[state.filter];
+  $("listCount").textContent = state.loaded && !state.error ? rows.length + (rows.length === 1 ? " request" : " requests") + (state.rows.length >= MAX_ROWS ? " · newest " + MAX_ROWS.toLocaleString() : "") : "";
+  let title = "", text = "";
+  if (state.error) { title = "Something went wrong"; text = state.error; }
+  else if (!state.loaded) { title = state.slow ? "Still connecting…" : "Loading requests…"; text = state.slow ? "This is taking a while. Check your internet connection. If it never loads, make sure the Firestore database exists in Firebase." : ""; }
+  else if (!state.rows.length) { title = "No requests yet"; text = "When someone uses the quote builder or the contact form on your website, it shows up here right away."; }
+  else if (!rows.length) { title = q ? "No matches" : "Nothing here"; text = q ? "No requests match “" + q + "”." : "No requests are marked " + STATUS_LABEL[state.filter].toLowerCase() + " right now."; }
+  const box = $("listEmpty");
+  box.hidden = !title;
+  box.replaceChildren(...(title ? [h("h3", null, title), text ? h("p", null, text) : ""] : []));
+}
+function fact(label, value, wide) { return h("div", { class: "fact" + (wide ? " wide" : "") }, h("dt", null, label), h("dd", null, value)); }
+function renderDetail() {
+  const r = state.selected ? state.byId.get(state.selected) : null;
+  $("detailEmpty").hidden = !!r || !state.loaded; $("req").hidden = !r;
+  if (!r) { $("detailEmptyText").textContent = state.rows.length ? "Pick a request to see everything they sent." : "When someone sends a request, open it here to reply, set its status and keep notes."; return; }
+  $("dKicker").textContent = kindName(r) + (r.createdAt ? " · " + fmtFull.format(r.createdAt) : "");
+  $("dName").textContent = r.name;
+  $("dHead").className = "req-head s-" + r.status; $("dAvatar").textContent = initial(r.name);
+  $("dBiz").textContent = r.business; $("dBiz").hidden = !r.business;
+  const mail = $("dEmail"); mail.textContent = r.email; mail.href = "mailto:" + addr(r.email);
+  $("dGmail").href = gmailHref(r); $("dMail").href = mailtoHref(r);
+  for (const inp of $("dStatus").querySelectorAll("input")) inp.checked = inp.value === r.status;
+  const facts = $("dFacts");
+  facts.hidden = r.kind !== "quote";
+  if (r.kind === "quote") {
+    facts.replaceChildren(
+      fact("what they need", r.needs.length ? h("span", { class: "chips" }, ...r.needs.map((n) => h("span", { class: "chip" }, n))) : h("span", { class: "muted" }, "Nothing picked"), true),
+      fact("size", r.pages || h("span", { class: "muted" }, "Not picked")),
+      fact("timeline", r.timing || h("span", { class: "muted" }, "Not picked")));
+  }
+  $("dMsgH").textContent = r.kind === "quote" ? "their notes" : "message";
+  const m = $("dMsg"); m.textContent = r.message || "Nothing written."; m.classList.toggle("none", !r.message);
+  const notes = $("dNotes"); if (document.activeElement !== notes && noteFor !== r.id) notes.value = r.notes;
+  $("dMeta").textContent = (r.createdAt ? "Received " + fmtFull.format(r.createdAt) : "") + (r.updatedAt ? " · updated " + agoLong(r.updatedAt) : "");
+}
+function oldRows() {
+  const cutoff = Date.now() - RETAIN_DAYS * 864e5;
+  return state.rows.filter((r) => { const last = r.updatedAt || r.createdAt; return r.status !== "won" && last && last.getTime() < cutoff; });
+}
+function renderRetention() {
+  const old = oldRows();
+  $("retainBar").hidden = !old.length;
+  if (old.length) $("retainText").textContent = (old.length === 1 ? "1 request has" : old.length + " requests have") + " had no activity for over 24 months. Your privacy policy says you delete those.";
+}
+function renderTitle() {
+  const n = state.rows.filter((r) => r.status === "new").length;
+  if (!$("vApp").hidden) document.title = (n ? "(" + n + ") " : "") + (state.backend && state.backend.demo ? "Preview · " : "") + "MeliaSites CRM";
+}
+
+/* ---------- replying ---------- */
+function replySubject(r) { return r.kind === "quote" ? "Your MeliaSites quote request" : "Re: your message to MeliaSites"; }
+function replyBody(r) {
+  const L = ["Hi " + firstName(r.name) + ",", "", "Thanks for reaching out to MeliaSites!", "", "", "", "———", "You wrote" + (r.createdAt ? " on " + fmtDayYear.format(r.createdAt) : "") + ":"];
+  if (r.needs.length) L.push("What you need: " + r.needs.join(", "));
+  if (r.pages) L.push("Size: " + r.pages);
+  if (r.timing) L.push("Timeline: " + r.timing);
+  if (r.message) L.push(r.message);
+  const body = L.join("\n");
+  return body.length > 1500 ? body.slice(0, 1500) + "…" : body;
+}
+const mailtoHref = (r) => "mailto:" + addr(r.email) + "?subject=" + encodeURIComponent(replySubject(r)) + "&body=" + encodeURIComponent(replyBody(r).replace(/\n/g, "\r\n"));
+const gmailHref = (r) => "https://mail.google.com/mail/?authuser=" + encodeURIComponent(BUSINESS_EMAIL) + "&view=cm&fs=1&to=" + encodeURIComponent(r.email) + "&su=" + encodeURIComponent(replySubject(r)) + "&body=" + encodeURIComponent(replyBody(r));
+function markReplied() { const r = state.byId.get(state.selected); if (r && r.status === "new") setStatus(r.id, "replied", true); }
+$("dGmail").addEventListener("click", markReplied);
+$("dMail").addEventListener("click", markReplied);
+$("dCopy").addEventListener("click", async () => { const r = state.byId.get(state.selected); if (r) toast(await copyText(r.email) ? "Copied " + r.email : "Couldn’t copy. Select the address instead."); });
+
+/* ---------- status, notes, delete ---------- */
+function setStatus(id, s, withUndo) {
+  const r = state.byId.get(id);
+  if (!r || r.status === s || !STATUS_LABEL[s]) return;
+  const prev = r.status;
+  r.status = s; render();
+  if (withUndo) toast("Marked " + r.name + " as replied.", { label: "Undo", fn: () => setStatus(id, prev, false) });
+  state.backend.update(id, { status: s }).catch((err) => {
+    const cur = state.byId.get(id); if (cur) { cur.status = prev; render(); }
+    toast("Couldn’t change the status. " + errText(err));
+  });
+}
+$("dStatus").addEventListener("change", (e) => { if (e.target.name === "dst" && state.selected) setStatus(state.selected, e.target.value, false); });
+
+const notesEl = $("dNotes");
+notesEl.addEventListener("input", () => { noteFor = state.selected; $("dSaved").textContent = "saving…"; clearTimeout(noteTimer); noteTimer = setTimeout(flushNotes, 900); });
+notesEl.addEventListener("blur", () => { if (noteFor) flushNotes(); });
+function flushNotes() {
+  clearTimeout(noteTimer); noteTimer = 0;
+  const id = noteFor; noteFor = null;
+  if (!id || !state.backend) return Promise.resolve();
+  const value = notesEl.value.slice(0, 20000), r = state.byId.get(id);
+  if (r && r.notes === value) { if (state.selected === id) $("dSaved").textContent = "saved"; return Promise.resolve(); }
+  if (r) { r.notes = value; r.hay = normalize(r.id, r).hay; }
+  return state.backend.update(id, { notes: value }).then(
+    () => { if (state.selected === id && !noteFor) $("dSaved").textContent = "saved"; },
+    (err) => { if (state.selected === id) $("dSaved").textContent = "not saved"; toast("Couldn’t save your notes. " + errText(err)); });
+}
+addEventListener("beforeunload", (e) => { if (noteFor) { flushNotes(); e.preventDefault(); e.returnValue = ""; } });
+
+$("dDelete").addEventListener("click", async () => {
+  const r = state.byId.get(state.selected); if (!r) return;
+  const ok = await confirmBox("Delete this request?", "This permanently deletes " + r.name + "’s " + kindName(r) + " and your notes on it. It can’t be undone.", "Delete");
+  if (!ok) return;
+  try { await state.backend.remove(r.id); toast("Deleted " + r.name + "’s " + kindName(r) + "."); }
+  catch (err) { toast("Couldn’t delete it. " + errText(err)); }
+});
+$("retainBtn").addEventListener("click", async () => {
+  const old = oldRows(); if (!old.length) return;
+  const n = old.length;
+  const ok = await confirmBox("Delete old requests?", "This permanently deletes " + (n === 1 ? "1 request" : n + " requests") + " with no activity for over 24 months. Won clients aren’t included. It can’t be undone.", n === 1 ? "Delete it" : "Delete " + n);
+  if (!ok) return;
+  try { await state.backend.removeMany(old.map((r) => r.id)); toast("Deleted " + (n === 1 ? "1 old request." : n + " old requests.")); }
+  catch (err) { toast("Couldn’t delete them. " + errText(err)); }
+});
+
+/* ---------- export ---------- */
+function csvCell(v) {
+  let s = v == null ? "" : String(v);
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;      // stops spreadsheet formulas sneaking in
+  return '"' + s.replace(/"/g, '""') + '"';
+}
+$("exportBtn").addEventListener("click", () => {
+  if (!state.rows.length) { toast("There’s nothing to export yet."); return; }
+  const head = ["Received", "Type", "Status", "Name", "Email", "Business", "What they need", "Size", "Timeline", "Message", "Notes", "Last updated"];
+  const lines = [head].concat(state.rows.map((r) => [stamp(r.createdAt), r.kind === "quote" ? "Quote request" : "Message", STATUS_LABEL[r.status], r.name, r.email, r.business, r.needs.join("; "), r.pages, r.timing, r.message, r.notes, stamp(r.updatedAt)]));
+  const csv = "﻿" + lines.map((row) => row.map(csvCell).join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const a = h("a", { href: url, download: "meliasites-requests-" + stamp(new Date()).slice(0, 10) + ".csv" });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  toast("Downloaded " + state.rows.length + (state.rows.length === 1 ? " request." : " requests."));
+});
+
+/* ---------- choosing a request ---------- */
+function select(id, fromUser) {
+  if (noteFor && noteFor !== id) flushNotes();
+  if (state.selected !== id) $("dSaved").textContent = "";
+  state.selected = id;
+  renderList(); renderDetail();
+  $("detail").scrollTop = 0;
+  if (narrow.matches) {
+    $("shell").classList.add("show-detail");
+    if (!pushed) { try { history.pushState({ crmDetail: 1 }, ""); pushed = true; } catch (e) {} }
+    if (fromUser) setTimeout(() => $("dName").focus({ preventScroll: true }), 80);
+  }
+}
+function hideDetail() {
+  const wasOpen = $("shell").classList.contains("show-detail");
+  $("shell").classList.remove("show-detail");
+  if (wasOpen && state.selected) { const b = $("list").querySelector('[data-id="' + CSS.escape(state.selected) + '"]'); if (b) b.focus({ preventScroll: true }); }
+}
+function closeDetail() { if (pushed) history.back(); else hideDetail(); }
+addEventListener("popstate", () => { if (pushed) { pushed = false; hideDetail(); } });
+narrow.addEventListener("change", () => { if (!narrow.matches) { $("shell").classList.remove("show-detail"); if (pushed) { pushed = false; history.back(); } } });
+$("backBtn").addEventListener("click", closeDetail);
+$("list").addEventListener("click", (e) => { const b = e.target.closest(".item"); if (b) select(b.dataset.id, true); });
+$("list").addEventListener("keydown", (e) => {
+  if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+  const items = [...$("list").querySelectorAll(".item")], i = items.indexOf(document.activeElement);
+  if (i < 0) return;
+  e.preventDefault();
+  const next = items[Math.max(0, Math.min(items.length - 1, i + (e.key === "ArrowDown" ? 1 : -1)))];
+  next.focus();
+  if (!narrow.matches) select(next.dataset.id, false);
+});
+$("filters").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-f]"); if (!b) return;
+  state.filter = b.dataset.f;
+  for (const x of $("filters").querySelectorAll("button")) x.setAttribute("aria-pressed", String(x === b));
+  renderList(); $("list").scrollTop = 0;
+});
+const onSearch = () => { if (state.q === $("q").value) return; state.q = $("q").value; renderList(); $("list").scrollTop = 0; };
+$("q").addEventListener("input", onSearch);
+$("q").addEventListener("search", onSearch);
+document.addEventListener("keydown", (e) => {
+  if ($("vApp").hidden || $("confirmDlg").open) return;
+  const typing = e.target.closest && e.target.closest("input,textarea,select,[contenteditable]");
+  if (e.key === "/" && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); $("q").focus(); $("q").select(); }
+  else if (e.key === "Escape" && narrow.matches && $("shell").classList.contains("show-detail") && !typing) closeDetail();
+});
+setInterval(() => { if (!$("vApp").hidden && state.loaded) { renderList(); renderDetail(); } }, 60000);
+
+/* ---------- go ---------- */
+if (DEMO) startApp(demoBackend(), null);
+else if (!READY) showSetup();
+else initFirebase();
+</script>
+</body>
+</html>
